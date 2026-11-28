@@ -5,6 +5,7 @@
 - Google Antigravity: skill link ~/.gemini/config/skills/code-assist + hooks in ~/.gemini/config/hooks.json
 - Cursor:            hooks in ~/.cursor/hooks.json (Cursor already loads skills from ~/.claude/skills)
 - Claude Code:       model-routing subagents (agents/*.md) -> ~/.claude/agents (hooks are per project via install)
+                     bundled skills (skills/<name>) linked -> ~/.claude/skills/<name>
 Hooks are global but do nothing in folders without a .ai/ directory.
 
   <py> setup_agents.py [--force]   --force: set up tools even if they don't look installed
@@ -35,8 +36,7 @@ def _is_link(p):
     return p.is_symlink() or (getattr(p, "is_junction", lambda: False)())
 
 
-def link_skill(dst):
-    src = SKILL_DIR
+def link_skill(dst, src=SKILL_DIR):
     if _is_link(dst):
         if os.path.realpath(dst) == os.path.realpath(src):
             return "already linked"
@@ -166,6 +166,14 @@ def claude_agents():
     return "agents " + (", ".join(done) + " installed" if done else "up to date") + f" -> {dst_dir}"
 
 
+def claude_skills():
+    """Link bundled extra skills (skills/<name>) into ~/.claude/skills/<name>."""
+    out = []
+    for src in sorted(p for p in (SKILL_DIR / "skills").glob("*") if p.is_dir()):
+        out.append(f"{src.name} " + link_skill(HOME / ".claude" / "skills" / src.name, src))
+    return "skills: " + (", ".join(out) or "none")
+
+
 def main():
     utf8_stdio()
     force = "--force" in sys.argv
@@ -173,6 +181,7 @@ def main():
     from install import migrate_old_store
     migrate_old_store()
     print("  Claude Code: " + claude_agents())
+    print("               " + claude_skills())
     print("Other AI tools:")
     if force or (HOME / ".codex").is_dir():
         print("  Codex:       skill " + link_skill(HOME / ".agents" / "skills" / "code-assist"))

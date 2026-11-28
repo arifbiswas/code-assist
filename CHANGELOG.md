@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- `/global-set-rules` skill: writes the standard global rules (`skills/global-set-rules/RULES.md`) into
+  `~/.claude/CLAUDE.md` inside a marked block (old file backed up once). Setup links every
+  `skills/<name>` folder into `~/.claude/skills/`.
+
 ## v1.1.0 — 2026-11-28
 
 ### Added
