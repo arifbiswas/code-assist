@@ -76,6 +76,31 @@ def hook_cmd(event, agent="claude"):
     return script_cmd("hooks.py") + f" {event}" + ("" if agent == "claude" else f" --agent {agent}")
 
 
+def version():
+    try:
+        return (SKILL_DIR / "VERSION").read_text(encoding="utf-8").strip()
+    except OSError:
+        return "0"
+
+
+def render_rules(proj):
+    """Write .ai/RULES.md from the skill template; returns True if it changed (skill updated)."""
+    rules = read_text(SKILL_DIR / "templates" / "RULES.md").replace("{{LOG}}", script_cmd("log.py"))
+    path = Path(proj) / ".ai" / "RULES.md"
+    if path.exists() and read_text(path) == rules:
+        return False
+    write_text(path, rules)
+    return True
+
+
+def model_family(model):
+    m = (model or "").lower()
+    for fam in ("haiku", "sonnet", "opus", "fable"):
+        if fam in m:
+            return fam
+    return "other" if m else "unknown"
+
+
 def find_project(start=None):
     """Nearest folder (walking up) that has a .ai/ directory."""
     p = Path(start or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()).resolve()
@@ -185,6 +210,35 @@ def _local_date(ts):
         return today()
 
 
+def _scan(f, by_msg, codex_points, last_ctx, sub=False):
+    """Collect usage lines from one transcript file; returns the latest main-context size."""
+    for line in f:
+        is_claude, is_codex = '"usage"' in line, '"token_count"' in line
+        if not (is_claude or is_codex):
+            continue
+        try:
+            e = json.loads(line)
+        except ValueError:
+            continue
+        if is_codex:
+            p = e.get("payload") or {}
+            info = (p.get("info") or {}) if p.get("type") == "token_count" else {}
+            if info.get("total_token_usage"):
+                codex_points.append((e.get("timestamp", ""), info["total_token_usage"]))
+            if info.get("last_token_usage"):
+                last_ctx = info["last_token_usage"].get("input_tokens", 0)
+            continue
+        msg = e.get("message") or {}
+        u = msg.get("usage")
+        if e.get("type") != "assistant" or not u:
+            continue
+        by_msg[msg.get("id") or e.get("uuid")] = (e.get("timestamp", ""), u, msg.get("model"), sub or bool(e.get("isSidechain")))
+        if not sub and not e.get("isSidechain"):
+            last_ctx = (u.get("input_tokens", 0) + u.get("cache_read_input_tokens", 0)
+                        + u.get("cache_creation_input_tokens", 0))
+    return last_ctx
+
+
 def session_usage(transcript_path):
     """Token usage per local date + current context size.
     Understands Claude Code transcripts ("usage" on assistant messages) and Codex rollouts
@@ -193,47 +247,34 @@ def session_usage(transcript_path):
     last_ctx = 0
     if not transcript_path:
         return {"by_date": {}, "context": 0}
-    try:
-        f = open(os.path.expanduser(transcript_path), encoding="utf-8", errors="ignore")
-    except OSError:
-        return {"by_date": {}, "context": 0}
-    with f:
-        for line in f:
-            is_claude, is_codex = '"usage"' in line, '"token_count"' in line
-            if not (is_claude or is_codex):
-                continue
-            try:
-                e = json.loads(line)
-            except ValueError:
-                continue
-            if is_codex:
-                p = e.get("payload") or {}
-                info = (p.get("info") or {}) if p.get("type") == "token_count" else {}
-                if info.get("total_token_usage"):
-                    codex_points.append((e.get("timestamp", ""), info["total_token_usage"]))
-                if info.get("last_token_usage"):
-                    last_ctx = info["last_token_usage"].get("input_tokens", 0)
-                continue
-            msg = e.get("message") or {}
-            u = msg.get("usage")
-            if e.get("type") != "assistant" or not u:
-                continue
-            by_msg[msg.get("id") or e.get("uuid")] = (e.get("timestamp", ""), u)
-            if not e.get("isSidechain"):
-                last_ctx = (u.get("input_tokens", 0) + u.get("cache_read_input_tokens", 0)
-                            + u.get("cache_creation_input_tokens", 0))
+    main = Path(os.path.expanduser(transcript_path))
+    files = [main] + sorted((main.parent / main.stem / "subagents").glob("*.jsonl"))  # Claude Code subagents
+    for path in files:
+        try:
+            f = open(path, encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+        with f:
+            last_ctx = _scan(f, by_msg, codex_points, last_ctx, sub=path != main)
     by_date = {}
 
     def bucket(ts):
         return by_date.setdefault(_local_date(ts), {"input": 0, "output": 0, "cache_read": 0,
                                                     "cache_write": 0, "turns": 0})
-    for ts, u in by_msg.values():
+    for ts, u, model, sub in by_msg.values():
         b = bucket(ts)
-        b["input"] += u.get("input_tokens", 0)
-        b["output"] += u.get("output_tokens", 0)
-        b["cache_read"] += u.get("cache_read_input_tokens", 0)
-        b["cache_write"] += u.get("cache_creation_input_tokens", 0)
+        vals = {"input": u.get("input_tokens", 0), "output": u.get("output_tokens", 0),
+                "cache_read": u.get("cache_read_input_tokens", 0),
+                "cache_write": u.get("cache_creation_input_tokens", 0)}
+        for key, v in vals.items():
+            b[key] += v
         b["turns"] += 1
+        m = b.setdefault("models", {}).setdefault(model_family(model), {})
+        for key, v in vals.items():
+            m[key] = m.get(key, 0) + v
+        m["turns"] = m.get("turns", 0) + 1
+        if sub:
+            m["sub_turns"] = m.get("sub_turns", 0) + 1
     prev = {"input_tokens": 0, "cached_input_tokens": 0, "output_tokens": 0}
     for ts, tot in codex_points:  # cumulative totals -> per-request deltas
         d = {k: tot.get(k, 0) - prev.get(k, 0) for k in prev}

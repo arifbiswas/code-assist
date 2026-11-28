@@ -28,6 +28,9 @@ you: "the total on the booking page is wrong"
 - **Learns from corrections.** Say "don't do it that way" once and every future session knows.
 - **Stays in scope.** Rules stop unrequested refactors and long explanations.
 - **Token report.** Tokens used and saved, optimizations made, and what was learned, per day or per project.
+- **Per-model report.** Shows usage per model and subagent share, so you can verify the savings.
+- **Model routing.** In Claude Code, tests, docs and boilerplate go to cheaper Haiku or Sonnet subagents while the main model plans.
+- **Auto-update.** A daily background check applies new releases automatically. Turn off with `CODE_ASSIST_AUTO_UPDATE=0`.
 - **Local only.** Python standard library, no network calls, no telemetry.
 
 ## Quick start
@@ -93,7 +96,9 @@ by simulating each tool's hook input, but not yet inside the apps. Details are i
 | `/code-assist learn "<rule>" [--global]` | Teach a rule by hand |
 | `/code-assist status` | Check the setup |
 
-Update code-assist any time by running `setup.sh` / `setup.ps1` again.
+Update code-assist any time by running `setup.sh` / `setup.ps1` again, or with `/code-assist update`.
+
+**Releasing (maintainers):** bump `VERSION`, add a `## vX.Y.Z — date` section to `CHANGELOG.md`, and push to `main`. Installed copies pick it up within a day.
 
 ## What gets added to your project
 

@@ -16,9 +16,10 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import symbols  # noqa: E402
+import update  # noqa: E402
 from common import (BINARY_EXT, CODE_EXT, IS_WIN, SKILL_DIR, STORE, USER_PATTERNS,  # noqa: E402
                     cfg, drop_state, est_tokens, is_generated, load_state, log_event,
-                    project_dir, read_text, record_usage, rel, save_state, script_cmd,
+                    project_dir, read_text, record_usage, rel, render_rules, save_state, script_cmd,
                     session_usage, strip_comments, utf8_stdio)
 
 LOG = script_cmd("log.py")
@@ -226,17 +227,32 @@ def on_edit(proj, st, fp, is_new):
 
 
 # ---------------------------------------------------------------- SessionStart
+def _background(script, *args):
+    kw = ({"creationflags": 0x00000008 | 0x00000200} if IS_WIN  # DETACHED | NEW_PROCESS_GROUP
+          else {"start_new_session": True})
+    subprocess.Popen([sys.executable, str(SKILL_DIR / "scripts" / script), *args],
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                     stderr=subprocess.DEVNULL, **kw)
+
+
 def session_start(data, proj):
     if data.get("source") == "resume":
         return
     ai = proj / ".ai"
     if not (ai / "symbols.txt").exists():
-        kw = ({"creationflags": 0x00000008 | 0x00000200} if IS_WIN  # DETACHED | NEW_PROCESS_GROUP
-              else {"start_new_session": True})
-        subprocess.Popen([sys.executable, str(SKILL_DIR / "scripts" / "symbols.py"), str(proj)],
-                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                         stderr=subprocess.DEVNULL, **kw)
+        _background("symbols.py", str(proj))
+    if update.due():
+        _background("update.py", "check")
     parts = ["[code-assist] Project memory (auto-loaded; do not re-read these files):"]
+    st_u = update.load()
+    n = st_u.pop("notice", None)
+    if n:
+        update.save(st_u)
+        parts.append(f"## code-assist auto-updated v{n['from']} -> v{n['to']}\n"
+                     + "\n".join(update.whats_new(n["to"]))
+                     + "\nTell the user this in one short line, then continue.")
+    if (ai / "RULES.md").exists():
+        render_rules(proj)  # keep project rules in step with the installed skill version
     for title, path, fn, n in [
         ("PROGRESS (where we left off)", ai / "PROGRESS.md", head, 15),
         ("Recent history", ai / "HISTORY.md", tail, 5),

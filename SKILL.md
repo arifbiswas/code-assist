@@ -1,6 +1,6 @@
 ---
 name: code-assist
-description: Coding assistant memory manager that cuts token usage automatically — installs per-project memory (CODEMAP, PATTERNS, PROGRESS, LEARNINGS, HISTORY), a symbol index (name -> file:line), AGENTS.md for other AI tools, and hooks that block wasteful reads, keep docs updated, learn the user's preferences and track tokens used/saved. Use when the user says "/code-assist", "install code assist", "setup project memory", "token report", "koto token save holo", "aj ki optimize korecho / ki shikhecho", "sync codemap", or asks to save tokens in a project without a .ai/ folder.
+description: Coding assistant memory manager that cuts token usage automatically — installs per-project memory (CODEMAP, PATTERNS, PROGRESS, LEARNINGS, HISTORY, SCOPE + client change requests), a symbol index (name -> file:line), model routing (lead model plans, cheap subagents execute), auto-update, AGENTS.md for other AI tools, and hooks that block wasteful reads, keep docs updated, learn the user's preferences and track tokens used/saved. Use when the user says "/code-assist", "install code assist", "setup project memory", "token report", "koto token save holo", "aj ki optimize korecho / ki shikhecho", "sync codemap", "change request", "scope er bahire change", "update code assist", "model routing", or asks to save tokens in a project without a .ai/ folder.
 ---
 
 # code-assist
@@ -11,7 +11,7 @@ Works the same on macOS, Linux and Windows, in Claude Code, Cursor, OpenAI Codex
 (other agents read the same memory via AGENTS.md). Hooks do the automatic part; you do the
 thinking part. If you can't run shell commands, do the steps by editing the files directly. Be brief with the user — report results, not process. Reply in the user's language.
 
-Arguments: `init` (default if `.ai/` is missing), `sync`, `report [--days N] [--all]`, `learn "<text>"`, `status`.
+Arguments: `init` (default if `.ai/` is missing), `sync`, `report [--days N] [--all]`, `learn "<text>"`, `change "<title>" ["<details>"]`, `status`, `update`.
 
 ## init — install into the current project
 1. Run `bash ~/.claude/skills/code-assist/install.sh "$PWD"` and read its output.
@@ -49,6 +49,16 @@ of advice (low cache hit rate -> avoid /clear mid-task; many blocked reads -> ru
 ## learn
 `<py> $CA/scripts/log.py learn "<text>"` (`--global` for cross-project habits). Confirm in one line.
 
+## change — client request outside the initial scope
+`<py> $CA/scripts/log.py change "<title>" "<details>"` -> creates `.ai/changes/CR-NNN-<slug>.md`
+(separate doc per request) and adds a line to `.ai/CHANGES.md`. Fill in why it is out of scope
+(compare with `.ai/SCOPE.md`), affected files and an estimate; keep Status current
+(requested -> approved -> in-progress -> done / rejected). Confirm in one line with the CR id.
+
+## update
+`<py> $CA/scripts/update.py now` and show its one-line result. If it says "local changes", tell the
+user to commit/discard edits in `$CA` (or re-run setup). Auto-update already runs daily in the background.
+
 ## status
 Show: `.ai/` present?, `wc -l .ai/*.md`, symbol count (`wc -l .ai/symbols.txt`),
 hooks present (`grep -c code-assist .claude/settings.json`), AGENTS.md present?
@@ -62,9 +72,21 @@ hooks present (`grep -c code-assist .claude/settings.json`), AGENTS.md present?
 - Stop -> unmapped new files or ≥4 edits since last PROGRESS -> you're asked to update them.
 - Context ≥ 80k tokens -> save progress and tell the user to /clear.
 - User message looks like a correction/preference -> you're nudged to `log.py learn` it.
-- Usage per session (input/output/cache) recorded for the report (Claude Code and Codex; Cursor/Antigravity: savings only).
+- Daily background check: new release (VERSION bumped on `main`) -> fast-forward pull, refresh agents/hooks,
+  project RULES re-rendered; next session tells the user what's new. Skipped if the skill folder has edits.
+- Usage per session (input/output/cache, split by model and subagent) recorded for the report (Claude Code and Codex; Cursor/Antigravity: savings only).
 Tuning env vars: `CODE_ASSIST_BIG_FILE_LINES` (300), `CODE_ASSIST_CLEAR_AT` (80000),
-`CODE_ASSIST_PROGRESS_EVERY` (4).
+`CODE_ASSIST_PROGRESS_EVERY` (4), `CODE_ASSIST_AUTO_UPDATE` (1; 0 = off), `CODE_ASSIST_UPDATE_HOURS` (24).
+
+## Model routing (Claude Code)
+Setup installs `quick-task` + `test-runner` (haiku) and `implementer` (sonnet) into `~/.claude/agents`.
+The lead model plans and briefs them with a task card; rules are in `.ai/RULES.md` ("Model routing").
+Check the effect with `report` ("By model" section). Tip: `/model opusplan` = Opus in plan mode,
+Sonnet for execution, with no subagent overhead.
+
+## Releasing a new version (maintainer)
+Bump `VERSION`, add a `## v<version> — <date>` section to CHANGELOG.md, commit, push to `main`.
+Every installed copy picks it up within a day (or at once with `update`).
 
 ## Uninstall from a project
 Remove the code-assist entries from `.claude/settings.local.json`, the `code-assist:start…end` blocks in

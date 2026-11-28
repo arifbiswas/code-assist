@@ -4,7 +4,7 @@
 - OpenAI Codex:      skill link  ~/.agents/skills/code-assist   + hooks in ~/.codex/hooks.json
 - Google Antigravity: skill link ~/.gemini/config/skills/code-assist + hooks in ~/.gemini/config/hooks.json
 - Cursor:            hooks in ~/.cursor/hooks.json (Cursor already loads skills from ~/.claude/skills)
-Claude Code needs nothing here (skill lives in ~/.claude/skills; hooks are per project via install).
+- Claude Code:       model-routing subagents (agents/*.md) -> ~/.claude/agents (hooks are per project via install)
 Hooks are global but do nothing in folders without a .ai/ directory.
 
   <py> setup_agents.py [--force]   --force: set up tools even if they don't look installed
@@ -142,12 +142,37 @@ def cursor_hooks():
     return f"hooks -> {path}  (skill: Cursor reads ~/.claude/skills directly)"
 
 
+AGENT_MARK = "code-assist agent"
+
+
+def claude_agents():
+    """Copy agents/*.md into ~/.claude/agents. Files we don't own are backed up once, then replaced."""
+    dst_dir = HOME / ".claude" / "agents"
+    dst_dir.mkdir(parents=True, exist_ok=True)
+    done = []
+    for src in sorted((SKILL_DIR / "agents").glob("*.md")):
+        dst = dst_dir / src.name
+        new = read_text(src)
+        if dst.exists():
+            cur = read_text(dst)
+            if cur == new:
+                continue
+            if AGENT_MARK not in cur:
+                bk = HOME / ".claude" / "code-assist" / "backup" / "agents"
+                bk.mkdir(parents=True, exist_ok=True)
+                shutil.copy(dst, bk / src.name)
+        write_text(dst, new)
+        done.append(src.stem)
+    return "agents " + (", ".join(done) + " installed" if done else "up to date") + f" -> {dst_dir}"
+
+
 def main():
     utf8_stdio()
     force = "--force" in sys.argv
     save_python()
     from install import migrate_old_store
     migrate_old_store()
+    print("  Claude Code: " + claude_agents())
     print("Other AI tools:")
     if force or (HOME / ".codex").is_dir():
         print("  Codex:       skill " + link_skill(HOME / ".agents" / "skills" / "code-assist"))

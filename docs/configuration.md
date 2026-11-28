@@ -2,7 +2,7 @@
 
 The defaults work for most projects. Everything below is optional.
 
-- [Tuning thresholds](#tuning-thresholds)
+- [Tuning settings](#tuning-settings)
 - [Installer options](#installer-options)
 - [Editing the memory files](#editing-the-memory-files)
 - [Blocked paths](#blocked-paths)
@@ -11,13 +11,15 @@ The defaults work for most projects. Everything below is optional.
 
 ---
 
-## Tuning thresholds
+## Tuning settings
 
 | Variable | Default | Meaning |
 |---|---|---|
 | `CODE_ASSIST_BIG_FILE_LINES` | `300` | Files longer than this can't be read whole without asking for the full range. |
 | `CODE_ASSIST_CLEAR_AT` | `80000` | Conversation size (tokens) at which the AI saves progress and suggests a fresh chat. It's repeated every +30k. |
 | `CODE_ASSIST_PROGRESS_EVERY` | `4` | Number of edits after which the AI is asked to update PROGRESS and HISTORY. |
+| `CODE_ASSIST_AUTO_UPDATE` | `1` | Set to `0` to turn off the daily background update check. |
+| `CODE_ASSIST_UPDATE_HOURS` | `24` | How often the background update check runs, in hours. |
 
 **Claude Code:** add an `env` section to `.claude/settings.local.json` (this project) or
 `~/.claude/settings.json` (all projects):

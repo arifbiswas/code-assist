@@ -30,6 +30,7 @@ def main():
         return all_proj or p == proj
 
     use = Counter()
+    models = {}
     lifetime = Counter()
     sessions = 0
     for f in SESS_DIR.glob("*.json") if SESS_DIR.exists() else []:
@@ -41,9 +42,13 @@ def main():
             continue
         hit = False
         for d, b in s.get("by_date", {}).items():
+            b = dict(b)
+            ms = b.pop("models", {})
             lifetime.update(b)
             if d >= since:
                 use.update(b)
+                for fam, mu in ms.items():
+                    models.setdefault(fam, Counter()).update(mu)
                 hit = True
         sessions += hit
 
@@ -67,6 +72,16 @@ def main():
     print(f"- Total processed: {k(total)}")
     if total:
         print(f"- Cache hit rate: {use['cache_read'] * 100 // max(total - use['output'], 1)}%")
+    if models:
+        print("\n## By model (subagent turns = delegated work)")
+        out_all = sum(m["output"] for m in models.values()) or 1
+        for fam, m in sorted(models.items(), key=lambda x: -x[1]["output"]):
+            sub = f", {m['sub_turns']} subagent" if m.get("sub_turns") else ""
+            print(f"- {fam}: {m['turns']} turns{sub} — input {k(m['input'] + m['cache_write'])}, "
+                  f"cache read {k(m['cache_read'])}, output {k(m['output'])} "
+                  f"({m['output'] * 100 // out_all}% of output)")
+        small = sum(m["output"] for f, m in models.items() if f in ("haiku", "sonnet"))
+        print(f"- Output on cheaper models: {small * 100 // out_all}%  (higher = more work delegated)")
     print("\n## Tokens saved (estimates)")
     print(f"- Smart reads: {k(saved_hooks)}  ({partial} partial reads, {blocked} blocked junk/vendor reads)")
     print(f"- Prompt cache discount: ~{k(cache_saved)} token-equivalents")

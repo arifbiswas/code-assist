@@ -31,6 +31,9 @@ events into it.
 Setup: install the skill, then run `/code-assist init` in each project and start a new session.
 Hooks are per project, so other folders aren't affected.
 
+Model routing (haiku and sonnet subagents) works in Claude Code only. Cursor, Codex and Antigravity
+follow the rule text but have no haiku or sonnet agents installed.
+
 ## Cursor
 
 | | |

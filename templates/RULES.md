@@ -18,6 +18,18 @@
 - Edit in place; never re-print whole files.
 - Long command output: pipe through `| tail -40`; for tests show only failures.
 
+## Model routing (you = lead: plan, decide, review; cheap agents execute)
+Only if your tool has subagents (Claude Code: `quick-task`/`test-runner` = haiku, `implementer` = sonnet).
+- Delegate when the work does NOT need your current context AND it is output- or log-heavy:
+  tests/build/lint runs -> `test-runner`; docs, README, notes, boilerplate, bulk renames, broad
+  searches -> `quick-task`; planned multi-file feature work -> `implementer`.
+- Do it yourself: edits under ~30 lines in files you already read, debugging, design, security,
+  anything where a wrong answer costs a redo. Spawning costs a few thousand tokens — don't delegate trivia.
+- Brief with a task card, never "figure it out":
+  `Goal: … | Files: path:lines (from symbols.txt) | Change: exact steps | Don't: … | Done when: check`
+- Independent cards -> launch in parallel. Reply `BLOCKED` -> do that part yourself, don't re-send.
+- Review results by diff/summary only; don't re-read whole files.
+
 ## Memory (automatic)
 - New / renamed / deleted file or new feature -> update .ai/CODEMAP.md (1 line each).
 - After finishing a chunk of work -> overwrite .ai/PROGRESS.md (<=12 lines) and run
@@ -27,6 +39,11 @@
 - You notice a repeated code convention -> `{{LOG}} pattern "<convention>"`.
 - You make a token optimization (split a huge file, trimmed docs, merged duplicates) ->
   `{{LOG}} optimize "<what>"`.
+- Client asks for something NOT in .ai/SCOPE.md (new screen, new feature, changed behaviour or design
+  after agreement) -> before building, tell the user in one line it is outside the initial scope, then run
+  `{{LOG}} change "<short title>" "<request details>"` and fill the new .ai/changes/CR-NNN file
+  (why out of scope, affected files, estimate). Update its Status + the line in .ai/CHANGES.md as work moves.
+  SCOPE.md empty -> ask the user once for the agreed scope and write it there.
 - Keep every .ai file short: merge duplicates, delete stale lines. CODEMAP <= 150 lines.
 
 ## Context

@@ -3,7 +3,7 @@
 There are two ways to use code-assist: ask your AI (skill commands), or run the scripts yourself
 in a terminal. Both do the same thing.
 
-- [Skill commands](#skill-commands): `init`, `sync`, `report`, `learn`, `status`
+- [Skill commands](#skill-commands): `init`, `sync`, `report`, `learn`, `status`, `update`
 - [Terminal scripts](#terminal-scripts): `install`, `setup`, `report.py`, `log.py`, `symbols.py`
 - [Reading the report](#reading-the-report)
 
@@ -82,6 +82,14 @@ whether hooks and `AGENTS.md` are in place.
 /code-assist status
 ```
 
+### `update`
+
+Checks for a new release now and prints one line. Auto-update already runs daily in the background.
+
+```
+/code-assist update
+```
+
 ---
 
 ## Terminal scripts
@@ -133,6 +141,7 @@ One command instead of editing files by hand. The AI uses this automatically; yo
 | `python3 $CA/scripts/log.py pattern "<convention>"` | `.ai/PATTERNS.md` |
 | `python3 $CA/scripts/log.py done "<what was finished>"` | `.ai/HISTORY.md` (dated) |
 | `python3 $CA/scripts/log.py optimize "<what>" [tokens]` | The optimization log shown in the report |
+| `python3 $CA/scripts/log.py change "<title>" ["<details>"]` | `.ai/changes/CR-NNN-<slug>.md` + `.ai/CHANGES.md` index |
 
 Duplicate lessons are ignored.
 

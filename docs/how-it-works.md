@@ -130,6 +130,35 @@ Recognized correction words include English ("don't", "never", "always", "instea
 | "Change only what was asked" rule | No unrequested refactors to read, write and review. |
 | Short answers rule | Output tokens are the most expensive ones. |
 
+## Model routing
+
+Claude Code only. Setup copies `agents/quick-task.md` and `agents/test-runner.md` (haiku) and
+`agents/implementer.md` (sonnet) to `~/.claude/agents`. If you already have a file with the same name
+there, it's backed up to `~/.claude/code-assist/backup/agents` first.
+
+The lead model plans the work and sends each agent a task card: `Goal | Files path:lines | Change |
+Don't | Done when`. Agents reply `DONE` or `BLOCKED`.
+
+Delegate only output- or log-heavy work that doesn't need the lead's context: tests, docs,
+boilerplate, broad search, planned multi-file work. Small edits, debugging and design stay with the lead.
+
+`report` shows a "By model" section to verify the savings. Tip: `/model opusplan` uses Opus for
+planning and Sonnet for execution.
+
+## Auto-update
+
+On session start, code-assist starts a background check at most once every 24 hours. If `VERSION` on
+`origin/main` is higher than the installed one, it:
+
+1. fast-forwards the skill clone,
+2. re-runs `setup_agents.py` (agents and global hooks),
+3. re-renders each project's `.ai/RULES.md` at the next session start.
+
+The next session tells you what's new, taken from CHANGELOG. The update is skipped when the skill
+folder has local edits, is on another branch, or the machine is offline. State is kept in
+`~/.claude/code-assist/update.json`. Turn it off with `CODE_ASSIST_AUTO_UPDATE=0`
+(see [Configuration](configuration.md)).
+
 ## Files and folders
 
 ```text

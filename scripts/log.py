@@ -5,8 +5,11 @@
   log.py pattern "<convention>"        -> .ai/PATTERNS.md
   log.py done "<what was finished>"    -> .ai/HISTORY.md (dated changelog, never loaded whole)
   log.py optimize "<what>" [tokens]    -> optimization log (shown in report)
+  log.py change "<title>" ["<details>"] -> .ai/changes/CR-NNN-<slug>.md + index in .ai/CHANGES.md
+                                          (client request outside the initial scope in .ai/SCOPE.md)
 """
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -23,6 +26,40 @@ def append_line(path, line, header):
         text += "\n"
     write_text(path, text + line + "\n")
     return True
+
+
+CR_TEMPLATE = """# {cr}: {title}
+
+- Date requested: {date}
+- Requested by: client
+- Status: requested  <!-- requested | approved | in-progress | done | rejected -->
+- Outside initial scope because: <why it is not in .ai/SCOPE.md>
+
+## Request
+{details}
+
+## Impact
+- Screens / files affected:
+- Estimate (hours):
+- Billing / approval note:
+
+## Work log
+- [{date}] Logged.
+"""
+
+
+def new_change(ai, title, details):
+    folder = ai / "changes"
+    folder.mkdir(parents=True, exist_ok=True)
+    nums = [int(m.group(1)) for f in folder.glob("CR-*.md") if (m := re.match(r"CR-(\d+)", f.name))]
+    cr = f"CR-{(max(nums) + 1) if nums else 1:03d}"
+    slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:40] or "change"
+    path = folder / f"{cr}-{slug}.md"
+    write_text(path, CR_TEMPLATE.format(cr=cr, title=title, date=today(),
+                                        details=details or "<client's words / screenshot summary>"))
+    append_line(ai / "CHANGES.md", f"- [{today()}] {cr} {title} -> changes/{path.name} (requested)",
+                "Change requests (outside initial scope)")
+    return cr, path
 
 
 def main():
@@ -55,6 +92,10 @@ def main():
         tokens = int(args[2]) if len(args) > 2 and args[2].isdigit() else 0
         log_event(proj, "optimize", text, tokens)
         print("logged")
+    elif kind == "change":
+        cr, path = new_change(ai, text, args[2].strip() if len(args) > 2 else "")
+        log_event(proj, "done", f"change request {cr}: {text}")
+        print(f"{cr} created: {path.relative_to(proj)}")
     else:
         print(__doc__)
         sys.exit(1)

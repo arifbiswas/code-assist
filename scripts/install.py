@@ -15,7 +15,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import symbols  # noqa: E402
 from common import (CONFIG, IS_WIN, SKILL_DIR, STORE, USER_PATTERNS, load_config,  # noqa: E402
-                    log_event, read_text, script_cmd, utf8_stdio, write_text)
+                    log_event, read_text, render_rules, utf8_stdio, write_text)
 
 DENY = [
     "Read(./node_modules/**)", "Read(./**/node_modules/**)", "Read(./.next/**)", "Read(./dist/**)",
@@ -149,11 +149,10 @@ def main():
     ai.mkdir(exist_ok=True)
 
     # 1) memory files: created only if missing; RULES.md is skill-owned and refreshed
-    for name in ("CODEMAP", "PATTERNS", "PROGRESS", "LEARNINGS", "HISTORY"):
+    for name in ("CODEMAP", "PATTERNS", "PROGRESS", "LEARNINGS", "HISTORY", "SCOPE", "CHANGES"):
         if not (ai / f"{name}.md").exists():
             shutil.copy(SKILL_DIR / "templates" / f"{name}.md", ai / f"{name}.md")
-    rules = read_text(SKILL_DIR / "templates" / "RULES.md").replace("{{LOG}}", script_cmd("log.py"))
-    write_text(ai / "RULES.md", rules)
+    render_rules(proj)
     if not USER_PATTERNS.exists():
         write_text(USER_PATTERNS, "# User preferences (all projects)\n")
 

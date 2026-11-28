@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.1.0 — 2026-11-28
+
+### Added
+- Model routing: setup installs `quick-task`, `test-runner` (haiku) and `implementer` (sonnet)
+  subagents; RULES teach the lead model when to delegate and how to brief with a task card.
+- Auto-update: daily background check; a new release on `main` is pulled and applied automatically.
+  `/code-assist update` checks immediately. Off with `CODE_ASSIST_AUTO_UPDATE=0`.
+- Token report shows usage per model and subagent share.
+- Project `.ai/RULES.md` is re-rendered automatically when the skill changes.
+- Client change-request tracking: `.ai/SCOPE.md` (initial scope), `log.py change` creates one doc per
+  out-of-scope request in `.ai/changes/CR-NNN-*.md` with an index in `.ai/CHANGES.md`. RULES tell the
+  agent to flag and log such requests before building them.
+
 ## 2026-11-14
 
 ### Documentation
