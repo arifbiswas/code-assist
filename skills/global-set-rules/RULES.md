@@ -10,12 +10,10 @@ Follow these rules across all projects and sessions unless explicitly instructed
 - Keep repositories clean and professional.
 
 ## 2. Model Selection (task routing)
-Delegate by task size — do not spend the main model on simple work:
-- **Simple tasks → Haiku.** Writing/updating docs, README, progress/handover notes, small isolated edits, renames, formatting, config tweaks, boilerplate, simple searches/summaries → delegate to the `quick-task` agent (Haiku).
-- **Testing → Haiku.** Running, writing, validating tests and routine failure analysis → delegate to the `test-runner` agent (Haiku).
-- **Normal/medium logic → Sonnet.** Feature implementation, debugging, refactoring, code review, UI/UX → handle directly, or delegate with `model: "sonnet"`.
-- **Complex/critical logic → Opus.** Architecture, tricky algorithms, security-sensitive or high-risk changes → handle in the main session (Opus).
-- If a simple-looking task turns complex, escalate it back instead of letting Haiku guess.
+If the project has `.ai/RULES.md`, its "Model routing" section applies. Otherwise:
+- Docs/notes, renames, formatting, boilerplate, simple searches → `quick-task` (Haiku); tests/build/lint → `test-runner` (Haiku).
+- Normal features, debugging, refactors, review → yourself or Sonnet. Architecture, security, high-risk logic → main session.
+- Don't delegate trivia you can do in a few tool calls; escalate back if a simple task turns complex.
 
 ## 3. Testing Strategy
 - Don't test every feature during development; avoid unnecessary test runs and cycles.
