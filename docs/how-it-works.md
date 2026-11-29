@@ -29,10 +29,10 @@ Behave like an experienced developer who keeps notes:
 you: "the total on the booking page is wrong"
         │
         ▼
-.ai/CODEMAP.md      Booking total -> src/lib/pricing.ts -> calcTotal
+.devdocs/CODEMAP.md      Booking total -> src/lib/pricing.ts -> calcTotal
         │
         ▼
-.ai/symbols.txt     calcTotal  fn  src/lib/pricing.ts:42
+.devdocs/symbols.txt     calcTotal  fn  src/lib/pricing.ts:42
         │
         ▼
 read lines 20–80 of pricing.ts   (not all 900 lines)
@@ -43,7 +43,7 @@ path automatically, so you don't have to repeat instructions.
 
 ## Memory files
 
-All in the project's `.ai/` folder. Each is kept deliberately short.
+All in the project's `.devdocs/` folder. Each is kept deliberately short.
 
 | File | What it holds | Updated by | Loaded |
 |---|---|---|---|
@@ -91,7 +91,7 @@ POST /bookings	route	src/server/routes/booking.ts:12
 ## Automatic hooks
 
 Hooks are small commands your AI tool runs at certain moments. code-assist's hooks do nothing in
-folders without a `.ai/` directory.
+folders without a `.devdocs/` directory.
 
 | Moment | What code-assist does |
 |---|---|
@@ -152,7 +152,7 @@ On session start, code-assist starts a background check at most once every 24 ho
 
 1. fast-forwards the skill clone,
 2. re-runs `setup_agents.py` (agents and global hooks),
-3. re-renders each project's `.ai/RULES.md` at the next session start.
+3. re-renders each project's `.devdocs/RULES.md` at the next session start.
 
 The next session tells you what's new, taken from CHANGELOG. The update is skipped when the skill
 folder has local edits, is on another branch, or the machine is offline. State is kept in
@@ -168,7 +168,7 @@ your-project/
 ├── .claude/
 │   ├── settings.json             + read-deny rules            (commit)
 │   └── settings.local.json       + Claude Code hooks          (per PC, git-ignored)
-└── .ai/
+└── .devdocs/
     ├── CODEMAP.md  PATTERNS.md  PROGRESS.md  HISTORY.md  LEARNINGS.md   (commit)
     ├── RULES.md                                                          (per PC, git-ignored)
     └── symbols.txt                                                       (generated, git-ignored)

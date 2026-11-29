@@ -3,11 +3,11 @@
 ## Scope
 - Change ONLY what the user asked. No unrequested refactors, renames, reformatting or "improvements".
   If you see something worth improving, mention it in one line at the end — don't apply it.
-- Follow .ai/PATTERNS.md and the learnings loaded at session start. Match existing code style.
+- Follow .devdocs/PATTERNS.md and the learnings loaded at session start. Match existing code style.
 
 ## Finding code (cheapest first)
-1. .ai/CODEMAP.md (feature -> file -> symbol). Read it once per session, only when locating code.
-2. `grep -n "<name>" .ai/symbols.txt` -> exact file:line.
+1. .devdocs/CODEMAP.md (feature -> file -> symbol). Read it once per session, only when locating code.
+2. `grep -n "<name>" .devdocs/symbols.txt` -> exact file:line.
 3. Read only that range (~±40 lines): Read offset/limit, view_file StartLine/EndLine, or `sed -n 'A,Bp' file`.
    Never read a big file whole "to understand".
 4. Unknown location -> Grep/rg by keyword. Broad exploration -> Explore subagent (keeps your context small).
@@ -31,20 +31,20 @@ Only if your tool has subagents (Claude Code: `quick-task`/`test-runner` = haiku
 - Review results by diff/summary only; don't re-read whole files.
 
 ## Memory (automatic)
-- New / renamed / deleted file or new feature -> update .ai/CODEMAP.md (1 line each).
-- After finishing a chunk of work -> overwrite .ai/PROGRESS.md (<=12 lines) and run
+- New / renamed / deleted file or new feature -> update .devdocs/CODEMAP.md (1 line each).
+- After finishing a chunk of work -> overwrite .devdocs/PROGRESS.md (<=12 lines) and run
   `{{LOG}} done "<one line>"`.
 - User corrects you or states a preference -> `{{LOG}} learn "<lesson>"`
   (add `--global` if it applies to every project, e.g. language, tone, style habits).
 - You notice a repeated code convention -> `{{LOG}} pattern "<convention>"`.
 - You make a token optimization (split a huge file, trimmed docs, merged duplicates) ->
   `{{LOG}} optimize "<what>"`.
-- Client asks for something NOT in .ai/SCOPE.md (new screen, new feature, changed behaviour or design
+- Client asks for something NOT in .devdocs/SCOPE.md (new screen, new feature, changed behaviour or design
   after agreement) -> before building, tell the user in one line it is outside the initial scope, then run
-  `{{LOG}} change "<short title>" "<request details>"` and fill the new .ai/changes/CR-NNN file
-  (why out of scope, affected files, estimate). Update its Status + the line in .ai/CHANGES.md as work moves.
+  `{{LOG}} change "<short title>" "<request details>"` and fill the new .devdocs/changes/CR-NNN file
+  (why out of scope, affected files, estimate). Update its Status + the line in .devdocs/CHANGES.md as work moves.
   SCOPE.md empty -> ask the user once for the agreed scope and write it there.
-- Keep every .ai file short: merge duplicates, delete stale lines. CODEMAP <= 150 lines.
+- Keep every .devdocs file short: merge duplicates, delete stale lines. CODEMAP <= 150 lines.
 
 ## Context
 - When told the context is large: save progress, then tell the user to start a fresh chat (/clear)

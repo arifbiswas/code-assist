@@ -13,8 +13,8 @@ Works with **Claude Code, Cursor, OpenAI Codex and Google Antigravity** (any too
 ```text
 you: "the total on the booking page is wrong"
 
-  .ai/CODEMAP.md    Booking total -> src/lib/pricing.ts -> calcTotal
-  .ai/symbols.txt   calcTotal  fn  src/lib/pricing.ts:42
+  .devdocs/CODEMAP.md    Booking total -> src/lib/pricing.ts -> calcTotal
+  .devdocs/symbols.txt   calcTotal  fn  src/lib/pricing.ts:42
   read lines 20–80 of pricing.ts                      (not all 900 lines)
 ```
 
@@ -106,12 +106,12 @@ Update code-assist any time by running `setup.sh` / `setup.ps1` again, or with `
 CLAUDE.md, AGENTS.md            + a short code-assist block (your content is kept)
 .claude/settings.json           + read-deny rules for junk folders            (commit)
 .claude/settings.local.json     + Claude Code hooks                           (per PC, git-ignored)
-.ai/CODEMAP.md                  feature -> file -> symbols                     (commit)
-.ai/PATTERNS.md                 stack, commands, conventions                   (commit)
-.ai/PROGRESS.md                 where you left off                             (commit)
-.ai/HISTORY.md                  dated changelog                                (commit)
-.ai/LEARNINGS.md                your corrections for this project              (commit)
-.ai/RULES.md, .ai/symbols.txt   generated per PC                               (git-ignored)
+.devdocs/CODEMAP.md                  feature -> file -> symbols                     (commit)
+.devdocs/PATTERNS.md                 stack, commands, conventions                   (commit)
+.devdocs/PROGRESS.md                 where you left off                             (commit)
+.devdocs/HISTORY.md                  dated changelog                                (commit)
+.devdocs/LEARNINGS.md                your corrections for this project              (commit)
+.devdocs/RULES.md, .devdocs/symbols.txt   generated per PC                               (git-ignored)
 ```
 
 ## Limits

@@ -15,12 +15,15 @@ STATE_DIR = STORE / "state"
 USER_PATTERNS = STORE / "USER_PATTERNS.md"
 CONFIG = STORE / "config.json"
 IS_WIN = os.name == "nt"
+MEM = ".devdocs"     # per-project memory folder
+LEGACY_MEM = ".ai"   # old name, migrated automatically
+MIGRATED = []        # projects migrated in this process (hooks tell the user)
 
 IGNORE_DIRS = {
     "node_modules", ".git", "dist", "build", ".next", ".nuxt", ".output", "out",
     "coverage", ".dart_tool", "Pods", "vendor", ".venv", "venv", "__pycache__",
     ".gradle", ".idea", ".vscode", ".turbo", ".cache", ".expo", "DerivedData",
-    "storage", ".svelte-kit", "target", ".ai", "bin", "obj",
+    "storage", ".svelte-kit", "target", ".ai", ".devdocs", "bin", "obj",
 }
 LOCK_FILES = {
     "package-lock.json", "yarn.lock", "pnpm-lock.yaml", "pubspec.lock",
@@ -84,9 +87,9 @@ def version():
 
 
 def render_rules(proj):
-    """Write .ai/RULES.md from the skill template; returns True if it changed (skill updated)."""
+    """Write .devdocs/RULES.md from the skill template; returns True if it changed (skill updated)."""
     rules = read_text(SKILL_DIR / "templates" / "RULES.md").replace("{{LOG}}", script_cmd("log.py"))
-    path = Path(proj) / ".ai" / "RULES.md"
+    path = Path(proj) / MEM / "RULES.md"
     if path.exists() and read_text(path) == rules:
         return False
     write_text(path, rules)
@@ -101,11 +104,69 @@ def model_family(model):
     return "other" if m else "unknown"
 
 
+def _fix_lines(path, fn):
+    if path.exists():
+        text = read_text(path)
+        new = "\n".join(fn(line) for line in text.split("\n"))
+        if new != text:
+            write_text(path, new)
+
+
+def _ignore_line(line):
+    s = line.strip()
+    for pre in ("", "/"):
+        if s == pre + LEGACY_MEM or s.startswith(pre + LEGACY_MEM + "/"):
+            return line.replace(LEGACY_MEM, MEM, 1)
+    return line
+
+
+def migrate_memory(proj):
+    """Move an old .ai/ folder to .devdocs/: existing notes are kept as they are, nothing is
+    overwritten, then .ai/ is removed. Safe to repeat; returns True if something was migrated."""
+    import shutil
+    proj = Path(proj)
+    old, new = proj / LEGACY_MEM, proj / MEM
+    if not old.is_dir() or not any((old / f).exists() for f in ("CODEMAP.md", "PROGRESS.md", "RULES.md")):
+        return False  # not ours (another tool's .ai folder): leave it alone
+    if not new.exists():
+        old.rename(new)
+    else:  # both exist: keep real notes from .ai unless .devdocs already has its own version
+        for src in sorted(old.rglob("*"), reverse=True):
+            dest = new / src.relative_to(old)
+            if src.is_dir():
+                continue
+            tpl = SKILL_DIR / "templates" / src.name
+            if not dest.exists() or (src.parent == old and tpl.exists() and read_text(dest) == read_text(tpl)):
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.move(str(src), str(dest))
+        if any(f.is_file() for f in old.rglob("*")):  # both had their own version: keep the old copy too
+            shutil.move(str(old), str(new / "_old_ai"))
+        else:
+            shutil.rmtree(old, ignore_errors=True)
+    block = re.compile(r"<!-- (?:code-assist|token-saver):start -->.*?<!-- (?:code-assist|token-saver):end -->", re.S)
+    for name in ("CLAUDE.md", "AGENTS.md"):
+        f = proj / name
+        if f.exists():
+            text = read_text(f)
+            new_text = block.sub(lambda m: m.group(0).replace(LEGACY_MEM + "/", MEM + "/"), text)
+            if new_text != text:
+                write_text(f, new_text)
+    _fix_lines(proj / ".gitignore", _ignore_line)
+    _fix_lines(proj / ".git" / "info" / "exclude", _ignore_line)
+    MIGRATED.append(proj)
+    return True
+
+
 def find_project(start=None):
-    """Nearest folder (walking up) that has a .ai/ directory."""
+    """Nearest folder (walking up) that has a .devdocs/ (or old .ai/, migrated on the spot) directory."""
     p = Path(start or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()).resolve()
     for cand in [p, *p.parents]:
-        if (cand / ".ai").is_dir():
+        if (cand / LEGACY_MEM).is_dir():
+            try:
+                migrate_memory(cand)
+            except Exception:  # e.g. a locked file on Windows: retried next time
+                pass
+        if (cand / MEM).is_dir():
             return cand
     return None
 

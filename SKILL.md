@@ -1,29 +1,29 @@
 ---
 name: code-assist
-description: Coding assistant memory manager that cuts token usage automatically — installs per-project memory (CODEMAP, PATTERNS, PROGRESS, LEARNINGS, HISTORY, SCOPE + client change requests), a symbol index (name -> file:line), model routing (lead model plans, cheap subagents execute), auto-update, AGENTS.md for other AI tools, and hooks that block wasteful reads, keep docs updated, learn the user's preferences and track tokens used/saved. Use when the user says "/code-assist", "install code assist", "setup project memory", "token report", "koto token save holo", "aj ki optimize korecho / ki shikhecho", "sync codemap", "change request", "scope er bahire change", "update code assist", "model routing", or asks to save tokens in a project without a .ai/ folder.
+description: Coding assistant memory manager that cuts token usage automatically — installs per-project memory (CODEMAP, PATTERNS, PROGRESS, LEARNINGS, HISTORY, SCOPE + client change requests), a symbol index (name -> file:line), model routing (lead model plans, cheap subagents execute), auto-update, AGENTS.md for other AI tools, and hooks that block wasteful reads, keep docs updated, learn the user's preferences and track tokens used/saved. Use when the user says "/code-assist", "install code assist", "setup project memory", "token report", "koto token save holo", "aj ki optimize korecho / ki shikhecho", "sync codemap", "change request", "scope er bahire change", "update code assist", "model routing", or asks to save tokens in a project without a .devdocs/ folder.
 ---
 
 # code-assist
 
 Skill dir `$CA` = `~/.claude/skills/code-assist`. Python command `<py>` = the one at the top of the
-"Memory" commands in `.ai/RULES.md` (python3 on macOS/Linux, usually `python` or `py -3` on Windows).
+"Memory" commands in `.devdocs/RULES.md` (python3 on macOS/Linux, usually `python` or `py -3` on Windows).
 Works the same on macOS, Linux and Windows, in Claude Code, Cursor, OpenAI Codex and Google Antigravity
 (other agents read the same memory via AGENTS.md). Hooks do the automatic part; you do the
 thinking part. If you can't run shell commands, do the steps by editing the files directly. Be brief with the user — report results, not process. Reply in the user's language.
 
-Arguments: `init` (default if `.ai/` is missing), `sync`, `report [--days N] [--all]`, `learn "<text>"`, `change "<title>" ["<details>"]`, `status`, `update`.
+Arguments: `init` (default if `.devdocs/` is missing), `sync`, `report [--days N] [--all]`, `learn "<text>"`, `change "<title>" ["<details>"]`, `status`, `update`.
 
 ## init — install into the current project
 1. Run `bash ~/.claude/skills/code-assist/install.sh "$PWD"` and read its output.
    (Add `--no-agents` only if the user doesn't want an AGENTS.md.)
 2. **Existing project** (output says EXISTING): build the map once, cheaply:
    - Structure: `git ls-files 2>/dev/null | head -400` (or `find` excluding junk dirs).
-   - Symbols per file: `cut -f3 .ai/symbols.txt | cut -d: -f1 | sort | uniq -c | sort -rn | head -80`
-     and `grep -v method .ai/symbols.txt | head -300`.
+   - Symbols per file: `cut -f3 .devdocs/symbols.txt | cut -d: -f1 | sort | uniq -c | sort -rn | head -80`
+     and `grep -v method .devdocs/symbols.txt | head -300`.
    - Read only manifests (package.json, pubspec.yaml, composer.json, requirements.txt…) and at most
      2–3 representative files with offset/limit. Do NOT read the codebase file by file.
-   - Write `.ai/CODEMAP.md` grouped by feature: `- <feature> -> <path> -> <main symbols>` (≤150 lines,
-     no line numbers). Write `.ai/PATTERNS.md`: stack, run/test/lint commands, folder layout,
+   - Write `.devdocs/CODEMAP.md` grouped by feature: `- <feature> -> <path> -> <main symbols>` (≤150 lines,
+     no line numbers). Write `.devdocs/PATTERNS.md`: stack, run/test/lint commands, folder layout,
      naming, state/data/API conventions (≤40 lines).
    - If an old CLAUDE.md has long docs duplicated in CODEMAP/PATTERNS, offer to slim it (ask first).
 3. **New project**: leave the templates; they fill up as you work. Add the stack to PATTERNS once chosen.
@@ -33,9 +33,9 @@ Arguments: `init` (default if `.ai/` is missing), `sync`, `report [--days N] [--
 
 ## sync — refresh memory (after big changes, `git pull`, or weekly)
 1. `<py> $CA/scripts/symbols.py "$PWD"` (rebuild index).
-2. Changes since last sync: `git log --oneline -20`, `git diff --stat $(cat .ai/.last_sync 2>/dev/null || echo HEAD~20) HEAD`.
+2. Changes since last sync: `git log --oneline -20`, `git diff --stat $(cat .devdocs/.last_sync 2>/dev/null || echo HEAD~20) HEAD`.
    Update CODEMAP for added/removed/renamed files; delete lines whose files no longer exist.
-   Then `git rev-parse HEAD > .ai/.last_sync`.
+   Then `git rev-parse HEAD > .devdocs/.last_sync`.
 3. Compact: merge duplicate/contradicting lines in LEARNINGS.md and PATTERNS.md (newest wins);
    move personal habits (language, tone, style) to `~/.claude/code-assist/USER_PATTERNS.md`;
    keep PROGRESS ≤12 lines.
@@ -50,9 +50,9 @@ of advice (low cache hit rate -> avoid /clear mid-task; many blocked reads -> ru
 `<py> $CA/scripts/log.py learn "<text>"` (`--global` for cross-project habits). Confirm in one line.
 
 ## change — client request outside the initial scope
-`<py> $CA/scripts/log.py change "<title>" "<details>"` -> creates `.ai/changes/CR-NNN-<slug>.md`
-(separate doc per request) and adds a line to `.ai/CHANGES.md`. Fill in why it is out of scope
-(compare with `.ai/SCOPE.md`), affected files and an estimate; keep Status current
+`<py> $CA/scripts/log.py change "<title>" "<details>"` -> creates `.devdocs/changes/CR-NNN-<slug>.md`
+(separate doc per request) and adds a line to `.devdocs/CHANGES.md`. Fill in why it is out of scope
+(compare with `.devdocs/SCOPE.md`), affected files and an estimate; keep Status current
 (requested -> approved -> in-progress -> done / rejected). Confirm in one line with the CR id.
 
 ## update
@@ -60,7 +60,7 @@ of advice (low cache hit rate -> avoid /clear mid-task; many blocked reads -> ru
 user to commit/discard edits in `$CA` (or re-run setup). Auto-update already runs daily in the background.
 
 ## status
-Show: `.ai/` present?, `wc -l .ai/*.md`, symbol count (`wc -l .ai/symbols.txt`),
+Show: `.devdocs/` present?, `wc -l .devdocs/*.md`, symbol count (`wc -l .devdocs/symbols.txt`),
 hooks present (`grep -c code-assist .claude/settings.json`), AGENTS.md present?
 
 ## What runs automatically (hooks: Claude Code, Cursor, Codex, Antigravity)
@@ -80,7 +80,7 @@ Tuning env vars: `CODE_ASSIST_BIG_FILE_LINES` (300), `CODE_ASSIST_CLEAR_AT` (800
 
 ## Model routing (Claude Code)
 Setup installs `quick-task` + `test-runner` (haiku) and `implementer` (sonnet) into `~/.claude/agents`.
-The lead model plans and briefs them with a task card; rules are in `.ai/RULES.md` ("Model routing").
+The lead model plans and briefs them with a task card; rules are in `.devdocs/RULES.md` ("Model routing").
 Check the effect with `report` ("By model" section). Tip: `/model opusplan` = Opus in plan mode,
 Sonnet for execution, with no subagent overhead.
 
@@ -90,4 +90,4 @@ Every installed copy picks it up within a day (or at once with `update`).
 
 ## Uninstall from a project
 Remove the code-assist entries from `.claude/settings.local.json`, the `code-assist:start…end` blocks in
-CLAUDE.md and AGENTS.md, and optionally `.ai/`. Ask before deleting `.ai/` (it holds the user's notes).
+CLAUDE.md and AGENTS.md, and optionally `.devdocs/`. Ask before deleting `.devdocs/` (it holds the user's notes).

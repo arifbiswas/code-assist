@@ -5,7 +5,7 @@
 
 Each tool's JSON is normalised to one internal shape, handled once, and answered in that
 tool's own output format. Never breaks a session: any error -> silent, permissive exit.
-Only active in projects that have a .ai/ folder (created by install).
+Only active in projects that have a .devdocs/ folder (created by install).
 """
 import json
 import os
@@ -17,7 +17,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import symbols  # noqa: E402
 import update  # noqa: E402
-from common import (BINARY_EXT, CODE_EXT, IS_WIN, SKILL_DIR, STORE, USER_PATTERNS,  # noqa: E402
+from common import (BINARY_EXT, CODE_EXT, IS_WIN, MEM, MIGRATED, SKILL_DIR, STORE, USER_PATTERNS,  # noqa: E402
                     cfg, drop_state, est_tokens, is_generated, load_state, log_event,
                     project_dir, read_text, record_usage, rel, render_rules, save_state, script_cmd,
                     session_usage, strip_comments, utf8_stdio)
@@ -208,7 +208,7 @@ def on_edit(proj, st, fp, is_new):
     if not r:
         return
     p = Path(proj) / r
-    if r.startswith(".ai/"):
+    if r.startswith(MEM + "/"):
         if p.name == "PROGRESS.md":
             st["edits_since_progress"] = 0
         if p.name == "CODEMAP.md":
@@ -220,7 +220,7 @@ def on_edit(proj, st, fp, is_new):
     st["edits_since_progress"] = st.get("edits_since_progress", 0) + 1
     symbols.update_file(proj, p)
     if is_new and p.suffix.lower() in CODE_EXT and "test" not in p.name.lower():
-        cm = read_text(Path(proj) / ".ai" / "CODEMAP.md")
+        cm = read_text(Path(proj) / MEM / "CODEMAP.md")
         if r not in cm and r not in st.get("pending_map", []):
             st.setdefault("pending_map", []).append(r)
     log_event(proj, "edit", r, agent=AGENT)
@@ -238,12 +238,15 @@ def _background(script, *args):
 def session_start(data, proj):
     if data.get("source") == "resume":
         return
-    ai = proj / ".ai"
+    ai = proj / MEM
     if not (ai / "symbols.txt").exists():
         _background("symbols.py", str(proj))
     if update.due():
         _background("update.py", "check")
     parts = ["[code-assist] Project memory (auto-loaded; do not re-read these files):"]
+    if MIGRATED:
+        parts.append("## code-assist moved project memory .ai/ -> .devdocs/ (all notes kept)\n"
+                     "Tell the user this in one short line (commit the rename if .ai/ was in git), then continue.")
     st_u = update.load()
     n = st_u.pop("notice", None)
     if n:
@@ -262,7 +265,7 @@ def session_start(data, proj):
         body = fn(path, n)
         if body and "(empty)" not in body:
             parts.append(f"## {title}\n{body}")
-    parts.append("Locate code: .ai/CODEMAP.md -> grep -n '<name>' .ai/symbols.txt -> read only that line range.")
+    parts.append("Locate code: .devdocs/CODEMAP.md -> grep -n '<name>' .devdocs/symbols.txt -> read only that line range.")
     save_state(data.get("session_id"), {"edits_since_progress": 0, "pending_map": [], "clear_warned_at": 0})
     add_context("SessionStart", "\n\n".join(parts))
 
@@ -282,7 +285,7 @@ def prompt(data, proj):
         st["clear_warned_at"] = ctx
         notes.append(
             f"[code-assist] Context is ~{ctx // 1000}k tokens (expensive: every message re-sends it). "
-            "When this task is done: overwrite .ai/PROGRESS.md (<=12 lines) and run "
+            "When this task is done: overwrite .devdocs/PROGRESS.md (<=12 lines) and run "
             f"{LOG} done \"<one line>\", then end your reply with: "
             "\"✅ Progress saved — start a fresh chat (/clear) to continue cheaply; memory reloads automatically.\"")
         log_event(proj, "optimize", f"context hit {ctx // 1000}k -> saved progress & suggested /clear", agent=AGENT)
@@ -380,15 +383,15 @@ def stop(data, proj):
             return
     elif data.get("stop_hook_active") or (AGENT == "cursor" and data.get("loop_count")):
         return
-    cm = read_text(proj / ".ai" / "CODEMAP.md")
+    cm = read_text(proj / MEM / "CODEMAP.md")
     pend = [f for f in st.get("pending_map", []) if f not in cm and (proj / f).exists()]
     todo, what = [], []
     if pend:
-        todo.append("add to .ai/CODEMAP.md (1 line each: feature -> file -> main symbols): " + ", ".join(pend[:10]))
+        todo.append("add to .devdocs/CODEMAP.md (1 line each: feature -> file -> main symbols): " + ", ".join(pend[:10]))
         what.append(f"CODEMAP +{len(pend)} files")
     st["pending_map"] = []  # ask once per batch
     if st.get("edits_since_progress", 0) >= cfg("PROGRESS_EVERY", 4):
-        todo.append(f"overwrite .ai/PROGRESS.md (<=12 lines: done / in progress / next / open issues) and run {LOG} done \"<one line summary>\"")
+        todo.append(f"overwrite .devdocs/PROGRESS.md (<=12 lines: done / in progress / next / open issues) and run {LOG} done \"<one line summary>\"")
         what.append("PROGRESS/HISTORY")
         st["edits_since_progress"] = 0
     if AGENT == "cursor" and st.get("pending_notes"):
@@ -429,7 +432,7 @@ def main():
     try:
         data = normalize(raw)
         proj = project_dir(data)
-        if event in HANDLERS and (proj / ".ai").is_dir():
+        if event in HANDLERS and (proj / MEM).is_dir():
             HANDLERS[event](data, proj)
     except SystemExit:
         pass

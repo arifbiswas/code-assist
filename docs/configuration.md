@@ -52,7 +52,7 @@ index) and never overwrites `CODEMAP`, `PATTERNS`, `PROGRESS`, `LEARNINGS` or `H
 
 ## Editing the memory files
 
-The `.ai/*.md` files are plain Markdown and you can edit them yourself. Some guidelines:
+The `.devdocs/*.md` files are plain Markdown and you can edit them yourself. Some guidelines:
 
 - **CODEMAP.md**: one line per entry, in the form `- <feature> -> <path> -> <main symbols>`. Group entries
   under `## Feature` headings. Don't add line numbers.
@@ -90,11 +90,11 @@ All hooks use this command. If you change your Python installation, run `setup` 
 
 ## Customizing the rules
 
-`.ai/RULES.md` is regenerated from `templates/RULES.md` on every install, so edits to the project
+`.devdocs/RULES.md` is regenerated from `templates/RULES.md` on every install, so edits to the project
 copy get replaced. To change the rules:
 
 - **For one project:** add your rules to `CLAUDE.md` / `AGENTS.md` outside the code-assist block,
-  or to `.ai/PATTERNS.md`.
+  or to `.devdocs/PATTERNS.md`.
 - **For everyone:** edit `templates/RULES.md` in your fork of this repository.
 
 ---

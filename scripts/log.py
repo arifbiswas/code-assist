@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """One-command memory writes (cheaper than editing files by hand).
 
-  log.py learn "<lesson>" [--global]   -> .ai/LEARNINGS.md (or ~/.claude/code-assist/USER_PATTERNS.md)
-  log.py pattern "<convention>"        -> .ai/PATTERNS.md
-  log.py done "<what was finished>"    -> .ai/HISTORY.md (dated changelog, never loaded whole)
+  log.py learn "<lesson>" [--global]   -> .devdocs/LEARNINGS.md (or ~/.claude/code-assist/USER_PATTERNS.md)
+  log.py pattern "<convention>"        -> .devdocs/PATTERNS.md
+  log.py done "<what was finished>"    -> .devdocs/HISTORY.md (dated changelog, never loaded whole)
   log.py optimize "<what>" [tokens]    -> optimization log (shown in report)
-  log.py change "<title>" ["<details>"] -> .ai/changes/CR-NNN-<slug>.md + index in .ai/CHANGES.md
-                                          (client request outside the initial scope in .ai/SCOPE.md)
+  log.py change "<title>" ["<details>"] -> .devdocs/changes/CR-NNN-<slug>.md + index in .devdocs/CHANGES.md
+                                          (client request outside the initial scope in .devdocs/SCOPE.md)
 """
 import os
 import re
@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import USER_PATTERNS, find_project, log_event, read_text, today, utf8_stdio, write_text  # noqa: E402
+from common import MEM, USER_PATTERNS, find_project, log_event, read_text, today, utf8_stdio, write_text  # noqa: E402
 
 
 def append_line(path, line, header):
@@ -33,7 +33,7 @@ CR_TEMPLATE = """# {cr}: {title}
 - Date requested: {date}
 - Requested by: client
 - Status: requested  <!-- requested | approved | in-progress | done | rejected -->
-- Outside initial scope because: <why it is not in .ai/SCOPE.md>
+- Outside initial scope because: <why it is not in .devdocs/SCOPE.md>
 
 ## Request
 {details}
@@ -71,7 +71,7 @@ def main():
         sys.exit(1)
     kind, text = args[0], args[1].strip()
     proj = find_project() or Path(os.getcwd())
-    ai = proj / ".ai"
+    ai = proj / MEM
     if kind == "learn":
         target = USER_PATTERNS if is_global else ai / "LEARNINGS.md"
         header = "User preferences (all projects)" if is_global else "Project learnings"

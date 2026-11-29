@@ -14,8 +14,8 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import symbols  # noqa: E402
-from common import (CONFIG, IS_WIN, SKILL_DIR, STORE, USER_PATTERNS, load_config,  # noqa: E402
-                    log_event, read_text, render_rules, utf8_stdio, write_text)
+from common import (CONFIG, IS_WIN, MEM, SKILL_DIR, STORE, USER_PATTERNS, load_config,  # noqa: E402
+                    log_event, migrate_memory, read_text, render_rules, utf8_stdio, write_text)
 
 DENY = [
     "Read(./node_modules/**)", "Read(./**/node_modules/**)", "Read(./.next/**)", "Read(./dist/**)",
@@ -33,19 +33,19 @@ HOOKS = {
 }
 BLOCK_RE = re.compile(r"\n*<!-- (?:code-assist|token-saver):start -->.*?<!-- (?:code-assist|token-saver):end -->\n?", re.S)
 
-PER_PC = [".ai/symbols.txt", ".ai/RULES.md", ".claude/settings.local.json"]
+PER_PC = [".devdocs/symbols.txt", ".devdocs/RULES.md", ".claude/settings.local.json"]
 
 CLAUDE_BLOCK = """<!-- code-assist:start -->
-@.ai/RULES.md
-@.ai/PATTERNS.md
+@.devdocs/RULES.md
+@.devdocs/PATTERNS.md
 <!-- code-assist:end -->"""
 
 AGENTS_BLOCK = """<!-- code-assist:start -->
 ## AI memory (code-assist) — for every AI coding agent
-- Before working: read `.ai/PROGRESS.md` (where we left off) and `.ai/LEARNINGS.md`;
-  follow `.ai/RULES.md` and `.ai/PATTERNS.md`.
-- Locate code: `.ai/CODEMAP.md` -> `grep -n "<name>" .ai/symbols.txt` -> read only that line range.
-- After work: overwrite `.ai/PROGRESS.md` (<=12 lines); add new files to `.ai/CODEMAP.md`.
+- Before working: read `.devdocs/PROGRESS.md` (where we left off) and `.devdocs/LEARNINGS.md`;
+  follow `.devdocs/RULES.md` and `.devdocs/PATTERNS.md`.
+- Locate code: `.devdocs/CODEMAP.md` -> `grep -n "<name>" .devdocs/symbols.txt` -> read only that line range.
+- After work: overwrite `.devdocs/PROGRESS.md` (<=12 lines); add new files to `.devdocs/CODEMAP.md`.
 <!-- code-assist:end -->"""
 
 
@@ -145,7 +145,9 @@ def main():
 
     migrate_old_store()
     save_python(py)
-    ai = proj / ".ai"
+    if migrate_memory(proj):
+        print("   moved old .ai/ -> .devdocs/ (notes kept; commit the rename)")
+    ai = proj / MEM
     ai.mkdir(exist_ok=True)
 
     # 1) memory files: created only if missing; RULES.md is skill-owned and refreshed
@@ -175,13 +177,13 @@ def main():
     log_event(proj, "optimize", "code-assist installed")
 
     print(f"✅ code-assist installed in {proj}")
-    print(f"   indexed {files} files, {syms} symbols -> .ai/symbols.txt")
+    print(f"   indexed {files} files, {syms} symbols -> .devdocs/symbols.txt")
     if files > 5:
         print("   EXISTING project -> ask your AI:  /code-assist init  (Codex: $code-assist init)  to build CODEMAP + PATTERNS once")
     else:
         print("   NEW project -> memory files fill up automatically as you work.")
     print("   Start a NEW chat/session in this folder so the hooks load.")
-    print("   Commit .ai/*.md, CLAUDE.md, AGENTS.md, .claude/settings.json. On another PC, run install there too.")
+    print("   Commit .devdocs/*.md, CLAUDE.md, AGENTS.md, .claude/settings.json. On another PC, run install there too.")
 
 
 if __name__ == "__main__":

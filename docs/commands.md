@@ -31,7 +31,7 @@ Sets up code-assist in the current project. Safe to run again at any time.
 ```
 
 - Runs the project installer (memory files, symbol index, hooks, `.gitignore`).
-- **Existing project:** builds `.ai/CODEMAP.md` and `.ai/PATTERNS.md` once, cheaply. It reads only the
+- **Existing project:** builds `.devdocs/CODEMAP.md` and `.devdocs/PATTERNS.md` once, cheaply. It reads only the
   symbol index, manifests (`package.json`, `pubspec.yaml`, …) and two or three sample files.
 - **New project:** leaves the templates to fill up as you work.
 - Asks before slimming an existing long `CLAUDE.md`.
@@ -46,7 +46,7 @@ Refreshes the project memory. Run it after big refactors, after `git pull`, or o
 /code-assist sync
 ```
 
-- Rebuilds `.ai/symbols.txt`.
+- Rebuilds `.devdocs/symbols.txt`.
 - Updates `CODEMAP.md` for files added, removed or renamed since the last sync (uses `git diff`).
 - Merges duplicate or contradicting lines in `LEARNINGS.md` and `PATTERNS.md` (newest wins).
 - Moves personal habits (language, tone, style) from project learnings to your global preferences.
@@ -75,7 +75,7 @@ Teaches a rule by hand. Normally lessons are captured automatically when you cor
 
 ### `status`
 
-Checks the setup: whether `.ai/` exists, the size of each memory file, the symbol count, and
+Checks the setup: whether `.devdocs/` exists, the size of each memory file, the symbol count, and
 whether hooks and `AGENTS.md` are in place.
 
 ```
@@ -136,12 +136,12 @@ One command instead of editing files by hand. The AI uses this automatically; yo
 
 | Command | Writes to |
 |---|---|
-| `python3 $CA/scripts/log.py learn "<lesson>"` | `.ai/LEARNINGS.md` |
+| `python3 $CA/scripts/log.py learn "<lesson>"` | `.devdocs/LEARNINGS.md` |
 | `python3 $CA/scripts/log.py learn --global "<lesson>"` | `~/.claude/code-assist/USER_PATTERNS.md` |
-| `python3 $CA/scripts/log.py pattern "<convention>"` | `.ai/PATTERNS.md` |
-| `python3 $CA/scripts/log.py done "<what was finished>"` | `.ai/HISTORY.md` (dated) |
+| `python3 $CA/scripts/log.py pattern "<convention>"` | `.devdocs/PATTERNS.md` |
+| `python3 $CA/scripts/log.py done "<what was finished>"` | `.devdocs/HISTORY.md` (dated) |
 | `python3 $CA/scripts/log.py optimize "<what>" [tokens]` | The optimization log shown in the report |
-| `python3 $CA/scripts/log.py change "<title>" ["<details>"]` | `.ai/changes/CR-NNN-<slug>.md` + `.ai/CHANGES.md` index |
+| `python3 $CA/scripts/log.py change "<title>" ["<details>"]` | `.devdocs/changes/CR-NNN-<slug>.md` + `.devdocs/CHANGES.md` index |
 
 Duplicate lessons are ignored.
 
@@ -156,7 +156,7 @@ python3 $CA/scripts/symbols.py <project> --outline <file>  # list a file's symbo
 Look up a symbol:
 
 ```bash
-grep -n "calcTotal" .ai/symbols.txt
+grep -n "calcTotal" .devdocs/symbols.txt
 # calcTotal	fn	src/lib/pricing.ts:2
 ```
 

@@ -77,8 +77,8 @@ powershell -ExecutionPolicy Bypass -File "$HOME\.claude\skills\code-assist\insta
 
 ### What happens
 
-1. A `.ai/` folder is created with the project's memory files (see [How it works](how-it-works.md)).
-2. Every function, class and API route is indexed into `.ai/symbols.txt`.
+1. A `.devdocs/` folder is created with the project's memory files (see [How it works](how-it-works.md)).
+2. Every function, class and API route is indexed into `.devdocs/symbols.txt`.
 3. `CLAUDE.md` and `AGENTS.md` get a short block that tells AI tools to use the memory. Your
    existing content in those files is kept.
 4. Claude Code hooks are added to `.claude/settings.local.json`, and read-blocking rules for
@@ -119,8 +119,8 @@ What to commit:
 
 | Commit ✅ | Don't commit (per PC, already in `.gitignore`) |
 |---|---|
-| `.ai/CODEMAP.md`, `PATTERNS.md`, `PROGRESS.md`, `LEARNINGS.md`, `HISTORY.md` | `.ai/symbols.txt` |
-| `CLAUDE.md`, `AGENTS.md` | `.ai/RULES.md` |
+| `.devdocs/CODEMAP.md`, `PATTERNS.md`, `PROGRESS.md`, `LEARNINGS.md`, `HISTORY.md` | `.devdocs/symbols.txt` |
+| `CLAUDE.md`, `AGENTS.md` | `.devdocs/RULES.md` |
 | `.claude/settings.json` | `.claude/settings.local.json` |
 
 On the other computer:
@@ -152,7 +152,7 @@ Projects keep working after an update. To pick up template or rule changes in a 
 1. In `.claude/settings.local.json`, delete the hook entries whose command contains `code-assist`.
 2. In `CLAUDE.md` and `AGENTS.md`, delete the block between `<!-- code-assist:start -->` and
    `<!-- code-assist:end -->`.
-3. Optionally delete `.ai/` (it contains your project notes, so keep a copy if you want them).
+3. Optionally delete `.devdocs/` (it contains your project notes, so keep a copy if you want them).
 
 **From the computer:**
 

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Symbol index: name -> file:line, stored in .ai/symbols.txt (one line per symbol).
+"""Symbol index: name -> file:line, stored in .devdocs/symbols.txt (one line per symbol).
 
   symbols.py <project>                 full rebuild
   symbols.py <project> <file>          re-index one file
   symbols.py <project> --outline <f>   print symbols of one file
-Lookup: grep -n "calcTotal" .ai/symbols.txt
+Lookup: grep -n "calcTotal" .devdocs/symbols.txt
 """
 import os
 import re
@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import CODE_EXT, IGNORE_DIRS, is_generated, read_text, utf8_stdio, write_text  # noqa: E402
+from common import CODE_EXT, MEM, IGNORE_DIRS, is_generated, read_text, utf8_stdio, write_text  # noqa: E402
 
 KEYWORDS = {"if", "for", "while", "switch", "catch", "return", "function", "else",
             "constructor", "super", "new", "typeof", "await", "with", "elif"}
@@ -92,7 +92,7 @@ def fmt(r, syms):
 
 
 def index_path(proj):
-    return Path(proj) / ".ai" / "symbols.txt"
+    return Path(proj) / MEM / "symbols.txt"
 
 
 def rebuild(proj):
@@ -128,7 +128,7 @@ def outline(proj, path, limit=40):
     syms = index_file(path)
     rows = [f"  L{line:<5} {kind:<6} {name}" for name, kind, line in syms[:limit]]
     if len(syms) > limit:
-        rows.append(f"  ... {len(syms) - limit} more (grep .ai/symbols.txt)")
+        rows.append(f"  ... {len(syms) - limit} more (grep .devdocs/symbols.txt)")
     return "\n".join(rows) or "  (no symbols found — use grep -n)"
 
 
@@ -140,7 +140,7 @@ if __name__ == "__main__":
     proj = sys.argv[1]
     if len(sys.argv) == 2:
         files, syms = rebuild(proj)
-        print(f"indexed {files} files, {syms} symbols -> .ai/symbols.txt")
+        print(f"indexed {files} files, {syms} symbols -> .devdocs/symbols.txt")
     elif sys.argv[2] == "--outline":
         print(outline(proj, sys.argv[3]))
     else:

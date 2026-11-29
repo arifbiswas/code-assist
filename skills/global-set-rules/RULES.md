@@ -6,11 +6,11 @@ Follow these rules across all projects and sessions unless explicitly instructed
 - Never push Claude-related words, references, metadata, or internal AI instructions to GitHub.
 - Do NOT add `Co-Authored-By: Claude ...` trailers to commits or "Generated with Claude Code" lines to PR descriptions.
 - No Claude-generated comments, Claude-specific docs, or AI tool references in production code or commit messages.
-- Do not commit AI-tooling files (e.g. `CLAUDE.md`, `.claude/`, `AGENTS.md`, `.ai/symbols.txt`, `.ai/RULES.md`) unless explicitly asked. Exception: `.ai/*.md` project memory IS committed (keeps progress/scope/change requests across PCs and re-inits); keep it free of AI/tool names. Hide them locally: add to `.git/info/exclude` (not `.gitignore`, which is pushed) and run `git update-index --skip-worktree` on tracked ones, so they never show in `git status`.
+- Do not commit AI-tooling files (e.g. `CLAUDE.md`, `.claude/`, `AGENTS.md`, `.devdocs/symbols.txt`, `.devdocs/RULES.md`) unless explicitly asked. Exception: `.devdocs/*.md` project memory IS committed (keeps progress/scope/change requests across PCs and re-inits); keep it free of AI/tool names. Hide them locally: add to `.git/info/exclude` (not `.gitignore`, which is pushed) and run `git update-index --skip-worktree` on tracked ones, so they never show in `git status`.
 - Keep repositories clean and professional.
 
 ## 2. Model Selection (task routing)
-If the project has `.ai/RULES.md`, its "Model routing" section applies. Otherwise:
+If the project has `.devdocs/RULES.md`, its "Model routing" section applies. Otherwise:
 - Docs/notes, renames, formatting, boilerplate, simple searches → `quick-task` (Haiku); tests/build/lint → `test-runner` (Haiku).
 - Normal features, debugging, refactors, review → yourself or Sonnet. Architecture, security, high-risk logic → main session.
 - Don't delegate trivia you can do in a few tool calls; escalate back if a simple task turns complex.

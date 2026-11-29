@@ -5,7 +5,7 @@ events into it.
 
 | | Claude Code | Cursor | OpenAI Codex | Google Antigravity | Copilot, Gemini CLI, others |
 |---|---|---|---|---|---|
-| Reads `.ai/` memory | ✅ via `CLAUDE.md` | ✅ via `AGENTS.md` | ✅ via `AGENTS.md` | ✅ via `AGENTS.md` | ✅ via `AGENTS.md` (where supported) |
+| Reads `.devdocs/` memory | ✅ via `CLAUDE.md` | ✅ via `AGENTS.md` | ✅ via `AGENTS.md` | ✅ via `AGENTS.md` | ✅ via `AGENTS.md` (where supported) |
 | Skill | `/code-assist` | `/code-assist` | `$code-assist` | `/code-assist` | – |
 | Hooks installed | per project | global | global | global | – |
 | Blocks big / vendor reads | ✅ | ✅ | ✅ (shell reads) | ✅ | – |

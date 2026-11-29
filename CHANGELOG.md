@@ -1,6 +1,15 @@
 # Changelog
 
-## Unreleased
+## v1.2.0 — 2026-11-29
+
+### Changed
+- Project memory folder renamed `.ai/` -> `.devdocs/` (neutral name for client repos).
+  Existing projects migrate automatically on the next session, install or log command: the folder is
+  moved with every note intact, missing template files are added, `.ai/` is removed, and the
+  code-assist blocks in CLAUDE.md/AGENTS.md plus `.gitignore` / `.git/info/exclude` entries are rewritten.
+  If both folders already existed, `.devdocs/` versions win and conflicting old files are kept in
+  `.devdocs/_old_ai/`. A foreign `.ai/` folder (no CODEMAP/PROGRESS/RULES) is left untouched.
+  Commit the rename in projects where `.ai/*.md` was tracked.
 
 ### Added
 - `/global-set-rules` skill: writes the standard global rules (`skills/global-set-rules/RULES.md`) into

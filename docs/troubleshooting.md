@@ -13,7 +13,7 @@ First step for any problem: run `/code-assist status` and check `~/.claude/code-
 
 1. **Start a new chat/session.** Hooks load at session start, so a chat that was already open
    won't pick them up.
-2. **The project needs a `.ai/` folder.** Hooks do nothing elsewhere. Run `/code-assist init`.
+2. **The project needs a `.devdocs/` folder.** Hooks do nothing elsewhere. Run `/code-assist init`.
 3. **Codex:** run `/hooks` and approve the code-assist hooks. Codex skips unapproved hooks.
 4. **Check the config:**
    - Claude Code: `.claude/settings.local.json` in the project contains `code-assist`.
@@ -96,7 +96,7 @@ you to start a fresh chat. Because memory reloads automatically, nothing is lost
 It only adds or refreshes a block between `<!-- code-assist:start -->` and `<!-- code-assist:end -->`.
 Everything else in those files stays as you wrote it.
 
-**Should I commit the `.ai/` folder?**
+**Should I commit the `.devdocs/` folder?**
 Yes, except `symbols.txt` and `RULES.md`, which are per-PC and already in `.gitignore`. Committing
 the notes lets your other computers and your teammates start with the same project memory. See
 [Getting started § 5](getting-started.md#5-using-the-same-project-on-another-computer).

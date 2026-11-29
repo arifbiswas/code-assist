@@ -6,7 +6,7 @@
 - Cursor:            hooks in ~/.cursor/hooks.json (Cursor already loads skills from ~/.claude/skills)
 - Claude Code:       model-routing subagents (agents/*.md) -> ~/.claude/agents (hooks are per project via install)
                      bundled skills (skills/<name>) linked -> ~/.claude/skills/<name>
-Hooks are global but do nothing in folders without a .ai/ directory.
+Hooks are global but do nothing in folders without a .devdocs/ directory.
 
   <py> setup_agents.py [--force]   --force: set up tools even if they don't look installed
 """
