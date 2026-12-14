@@ -1,24 +1,79 @@
 #!/usr/bin/env python3
 """Token report.   report.py [--days N] [--all]
   default: today, current project.   --all: every project.   --days 7: last 7 days.
+  report.py --projects : one status line per known project (from .devdocs/project/index.md + CLIENT.md).
 """
 import datetime
 import json
 import os
+import re
 import sys
 from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import SESS_DIR, find_project, read_events, utf8_stdio  # noqa: E402
+from common import MEM, SESS_DIR, find_project, read_events, read_text, strip_comments, utf8_stdio  # noqa: E402
 
 
 def k(n):
     return f"{n / 1_000_000:.2f}M" if n >= 1_000_000 else f"{n / 1000:.1f}k" if n >= 1000 else str(n)
 
 
+def _fields(text):
+    out = {}
+    for line in strip_comments(text).splitlines():
+        m = re.match(r"\s*-\s*([A-Za-z][\w /-]*?)\s*:\s*(.*)", line)
+        if m and m.group(1).lower() not in out:
+            out[m.group(1).lower()] = m.group(2).strip()
+    return out
+
+
+def _waiting(text):
+    lines = strip_comments(text).splitlines()
+    for i, line in enumerate(lines):
+        low = line.lower()
+        if "waiting" in low and "client" in low:
+            val = line.split(":", 1)[1].strip() if ":" in line else ""
+            if not val:  # heading form: take the next non-empty line
+                val = next((x.strip(" -") for x in lines[i + 1:i + 4] if x.strip()), "")
+            return val
+    return ""
+
+
+def projects():
+    """Status of every project code-assist has seen on this PC."""
+    paths = {e.get("project") for e in read_events() if e.get("project")}
+    for f in SESS_DIR.glob("*.json") if SESS_DIR.exists() else []:
+        try:
+            paths.add(json.loads(f.read_text(encoding="utf-8")).get("project"))
+        except (OSError, ValueError):
+            pass
+    rows = []
+    for p in sorted(x for x in paths if x):
+        mem = Path(p) / MEM
+        idx = mem / "project" / "index.md"
+        if not idx.exists():
+            continue
+        f = _fields(read_text(idx))
+        client = mem / "CLIENT.md"
+        wait = _waiting(read_text(client)) if client.exists() else ""
+        rows.append((Path(p).name, f.get("client", ""), f.get("status", ""),
+                     f.get("next milestone", ""), wait))
+    print(f"# Projects ({len(rows)})\n")
+    for name, client, status, nxt, wait in rows:
+        print(f"- {name}" + (f" ({client})" if client else "") + f" — {status or '?'}")
+        if nxt:
+            print(f"    next: {nxt}")
+        if wait:
+            print(f"    waiting on client: {wait}")
+    if not rows:
+        print("- (no project has .devdocs/project/index.md yet; it is created on the next session)")
+
+
 def main():
     utf8_stdio()
+    if "--projects" in sys.argv:
+        return projects()
     days = 1
     if "--days" in sys.argv:
         days = int(sys.argv[sys.argv.index("--days") + 1])

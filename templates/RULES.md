@@ -46,6 +46,16 @@ Only if your tool has subagents (Claude Code: `quick-task`/`test-runner` = haiku
   SCOPE.md empty -> ask the user once for the agreed scope and write it there.
 - Keep every .devdocs file short: merge duplicates, delete stale lines. CODEMAP <= 150 lines.
 
+## Project docs (.devdocs/project/ — not auto-loaded; open only the file you need, fill automatically)
+- Project status / client / stack / next milestone changes -> update the "- Key: value" lines in project/index.md.
+- Client brief or requirement pasted -> 01-discovery/BRIEF.md (facts, client's words, open questions).
+- Feature agreed, or a default chosen because the client didn't say -> 02-product/FEATURES.md
+  (agreed scope stays in SCOPE.md: link, never copy).
+- Figma link, screen list, design feedback -> 03-design/DESIGN.md.
+- Technical decision (library, DB, auth, hosting, API style) -> `{{LOG}} decide "<decision>" "<why>"`;
+  check 04-architecture/DECISIONS.md before reversing an earlier decision and ask the user first.
+- Milestone, deadline, deploy steps, env var names (never secret values), handover -> 05-delivery/DELIVERY.md.
+
 ## Context
 - When told the context is large: save progress, then tell the user to start a fresh chat (/clear)
   (PROGRESS + learnings reload automatically, so nothing is lost).

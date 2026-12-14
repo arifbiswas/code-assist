@@ -157,6 +157,20 @@ def migrate_memory(proj):
     return True
 
 
+def ensure_project_docs(proj):
+    """Create .devdocs/project/ (index + 01-05 phase docs) once; existing files are never touched.
+    Returns True if it was created."""
+    dest = Path(proj) / MEM / "project"
+    if dest.exists() or not (Path(proj) / MEM / "CODEMAP.md").exists():
+        return False
+    src = SKILL_DIR / "templates" / "project"
+    for f in src.rglob("*.md"):
+        out = dest / f.relative_to(src)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        write_text(out, read_text(f).replace("{{NAME}}", Path(proj).name).replace("{{DATE}}", today()))
+    return True
+
+
 def find_project(start=None):
     """Nearest folder (walking up) that has a .devdocs/ (or old .ai/, migrated on the spot) directory."""
     p = Path(start or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()).resolve()
@@ -167,6 +181,10 @@ def find_project(start=None):
             except Exception:  # e.g. a locked file on Windows: retried next time
                 pass
         if (cand / MEM).is_dir():
+            try:
+                ensure_project_docs(cand)
+            except Exception:
+                pass
             return cand
     return None
 

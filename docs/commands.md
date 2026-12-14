@@ -128,6 +128,7 @@ powershell -ExecutionPolicy Bypass -File "$HOME\.claude\skills\code-assist\setup
 
 ```bash
 python3 $CA/scripts/report.py [--days N] [--all]
+python3 $CA/scripts/report.py --projects   # status, next milestone, waiting-on-client for every project
 ```
 
 ### Memory writer (`log.py`)
@@ -142,6 +143,7 @@ One command instead of editing files by hand. The AI uses this automatically; yo
 | `python3 $CA/scripts/log.py done "<what was finished>"` | `.devdocs/HISTORY.md` (dated) |
 | `python3 $CA/scripts/log.py optimize "<what>" [tokens]` | The optimization log shown in the report |
 | `python3 $CA/scripts/log.py change "<title>" ["<details>"]` | `.devdocs/changes/CR-NNN-<slug>.md` + `.devdocs/CHANGES.md` index |
+| `python3 $CA/scripts/log.py decide "<decision>" ["<why>"]` | `.devdocs/project/04-architecture/DECISIONS.md` (dated) |
 
 Duplicate lessons are ignored.
 

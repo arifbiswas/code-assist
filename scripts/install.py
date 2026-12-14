@@ -15,7 +15,8 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import symbols  # noqa: E402
 from common import (CONFIG, IS_WIN, MEM, SKILL_DIR, STORE, USER_PATTERNS, load_config,  # noqa: E402
-                    log_event, migrate_memory, read_text, render_rules, utf8_stdio, write_text)
+                    ensure_project_docs, log_event, migrate_memory, read_text, render_rules,
+                    utf8_stdio, write_text)
 
 DENY = [
     "Read(./node_modules/**)", "Read(./**/node_modules/**)", "Read(./.next/**)", "Read(./dist/**)",
@@ -155,6 +156,7 @@ def main():
         if not (ai / f"{name}.md").exists():
             shutil.copy(SKILL_DIR / "templates" / f"{name}.md", ai / f"{name}.md")
     render_rules(proj)
+    ensure_project_docs(proj)
     if not USER_PATTERNS.exists():
         write_text(USER_PATTERNS, "# User preferences (all projects)\n")
 

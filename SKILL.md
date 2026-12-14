@@ -1,6 +1,6 @@
 ---
 name: code-assist
-description: Coding assistant memory manager that cuts token usage automatically — installs per-project memory (CODEMAP, PATTERNS, PROGRESS, LEARNINGS, HISTORY, SCOPE + client change requests), a symbol index (name -> file:line), model routing (lead model plans, cheap subagents execute), auto-update, AGENTS.md for other AI tools, and hooks that block wasteful reads, keep docs updated, learn the user's preferences and track tokens used/saved. Use when the user says "/code-assist", "install code assist", "setup project memory", "token report", "koto token save holo", "aj ki optimize korecho / ki shikhecho", "sync codemap", "change request", "scope er bahire change", "update code assist", "model routing", or asks to save tokens in a project without a .devdocs/ folder.
+description: Coding assistant memory manager that cuts token usage automatically — installs per-project memory (CODEMAP, PATTERNS, PROGRESS, LEARNINGS, HISTORY, SCOPE + client change requests), a symbol index (name -> file:line), model routing (lead model plans, cheap subagents execute), auto-update, AGENTS.md for other AI tools, and hooks that block wasteful reads, keep docs updated, learn the user's preferences and track tokens used/saved. Use when the user says "/code-assist", "install code assist", "setup project memory", "token report", "koto token save holo", "aj ki optimize korecho / ki shikhecho", "sync codemap", "change request", "scope er bahire change", "project status", "sob project er status", "update code assist", "model routing", or asks to save tokens in a project without a .devdocs/ folder.
 ---
 
 # code-assist
@@ -11,7 +11,7 @@ Works the same on macOS, Linux and Windows, in Claude Code, Cursor, OpenAI Codex
 (other agents read the same memory via AGENTS.md). Hooks do the automatic part; you do the
 thinking part. If you can't run shell commands, do the steps by editing the files directly. Be brief with the user — report results, not process. Reply in the user's language.
 
-Arguments: `init` (default if `.devdocs/` is missing), `sync`, `report [--days N] [--all]`, `learn "<text>"`, `change "<title>" ["<details>"]`, `status`, `update`.
+Arguments: `init` (default if `.devdocs/` is missing), `sync`, `report [--days N] [--all]`, `learn "<text>"`, `change "<title>" ["<details>"]`, `decide "<decision>" ["<why>"]`, `projects`, `status`, `update`.
 
 ## init — install into the current project
 1. Run `bash ~/.claude/skills/code-assist/install.sh "$PWD"` and read its output.
@@ -54,6 +54,13 @@ of advice (low cache hit rate -> avoid /clear mid-task; many blocked reads -> ru
 (separate doc per request) and adds a line to `.devdocs/CHANGES.md`. Fill in why it is out of scope
 (compare with `.devdocs/SCOPE.md`), affected files and an estimate; keep Status current
 (requested -> approved -> in-progress -> done / rejected). Confirm in one line with the CR id.
+
+## decide — record a technical decision
+`<py> $CA/scripts/log.py decide "<decision>" "<why>"` -> `.devdocs/project/04-architecture/DECISIONS.md`.
+
+## projects — status of every client project on this PC
+Run `<py> $CA/scripts/report.py --projects` and show it as-is (status, next milestone, waiting on client
+per project, from `.devdocs/project/index.md` + `.devdocs/CLIENT.md`).
 
 ## update
 `<py> $CA/scripts/update.py now` and show its one-line result. If it says "local changes", tell the

@@ -7,6 +7,7 @@
   log.py optimize "<what>" [tokens]    -> optimization log (shown in report)
   log.py change "<title>" ["<details>"] -> .devdocs/changes/CR-NNN-<slug>.md + index in .devdocs/CHANGES.md
                                           (client request outside the initial scope in .devdocs/SCOPE.md)
+  log.py decide "<decision>" ["<why>"] -> .devdocs/project/04-architecture/DECISIONS.md (dated, never re-argued)
 """
 import os
 import re
@@ -96,6 +97,15 @@ def main():
         cr, path = new_change(ai, text, args[2].strip() if len(args) > 2 else "")
         log_event(proj, "done", f"change request {cr}: {text}")
         print(f"{cr} created: {path.relative_to(proj)}")
+    elif kind == "decide":
+        why = args[2].strip() if len(args) > 2 else ""
+        target = ai / "project" / "04-architecture" / "DECISIONS.md"
+        known = read_text(target).lower() if target.exists() else ""
+        added = f"] {text.lower()}" not in known and append_line(
+            target, f"- [{today()}] {text}" + (f" — {why}" if why else ""), "Decisions")
+        if added:
+            log_event(proj, "done", "decision: " + text)
+        print("decision recorded" if added else "already recorded")
     else:
         print(__doc__)
         sys.exit(1)

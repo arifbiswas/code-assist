@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.3.0 — 2026-12-14
+
+### Added
+- Project docs for running many client projects at once: `.devdocs/project/` with `index.md`
+  (one-page dashboard: client, status, stack, next milestone, links) and phase docs
+  `01-discovery/BRIEF.md`, `02-product/FEATURES.md`, `03-design/DESIGN.md`,
+  `04-architecture/DECISIONS.md`, `05-delivery/DELIVERY.md`. Created by install and, for existing
+  projects, automatically on the next session. Never auto-loaded (no extra tokens); RULES tell the
+  agent which file to fill when a brief, feature, design, decision or milestone comes up.
+- `log.py decide "<decision>" ["<why>"]`: dated line in DECISIONS.md, duplicates skipped.
+- `report.py --projects`: one status line per project on this PC (status, next milestone,
+  waiting on client).
+
 ## v1.2.0 — 2026-11-29
 
 ### Changed

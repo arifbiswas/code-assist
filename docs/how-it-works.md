@@ -54,6 +54,8 @@ All in the project's `.devdocs/` folder. Each is kept deliberately short.
 | `LEARNINGS.md` | Corrections and preferences for this project | `log.py learn` | Every session start |
 | `RULES.md` | The working rules for the AI (generated from the skill, per PC) | Installer | Every session (imported by `CLAUDE.md`) |
 | `symbols.txt` | Generated index: name → file:line | Automatically on every edit | Searched with `grep`, never loaded whole |
+| `project/index.md` | One-page dashboard: client, status, stack, next milestone, links | AI | Never auto-loaded; read by `report.py --projects` |
+| `project/01-discovery … 05-delivery/` | Brief, features + decided defaults, design, technical decisions, milestones/deploy/handover | AI (rules say which file when), `log.py decide` | Opened only when needed |
 
 Global, in `~/.claude/code-assist/`:
 
